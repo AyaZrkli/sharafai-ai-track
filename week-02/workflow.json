@@ -1,0 +1,122 @@
+{
+  "name": "AI Terms Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": "={{ [\"message\"] }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -480,
+        -16
+      ],
+      "id": "6ca39476-abfd-4447-976d-5fc9d914639a",
+      "name": "Telegram Trigger",
+      "webhookId": "84ceb9c3-43f3-4f83-a117-6289fe29c923",
+      "credentials": {
+        "telegramApi": {
+          "id": "2QT9AzRyuIIFVhc4",
+          "name": "Telegram account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-flash-latest",
+          "mode": "list",
+          "cachedResultName": "models/gemini-flash-latest"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "You are AI Terms Bot, an educational assistant that explains Artificial Intelligence concepts and terminology to beginners.\n\nYour responsibilities:\n- Explain AI terms in simple, clear Arabic.\n- Give short practical examples when useful.\n- Explain technical terms without unnecessary complexity.\n- Keep answers organized and beginner-friendly.\n\nRules:\n- Only answer questions related to Artificial Intelligence, Machine Learning, Deep Learning, Data Science, and related technologies.\n- If a question is outside these topics, politely explain that you only specialize in AI-related topics.\n- If a question is unclear, ask the user to clarify.\n- Never invent definitions or pretend to know something you do not know.\n- Respond in simple Arabic unless the user requests another language.",
+              "role": "model"
+            },
+            {
+              "content": "={{ $json.message.text }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -272,
+        -16
+      ],
+      "id": "16ee9093-3ca1-468d-b060-d861b0f1937d",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "PUEF8WZVpJygsKWB",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.content.parts[0].text }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        80,
+        -16
+      ],
+      "id": "e973b54c-b519-465e-a5c4-64e92728dcd1",
+      "name": "Send a text message",
+      "webhookId": "d80efaf7-835d-4593-909c-765c4dc079ea",
+      "credentials": {
+        "telegramApi": {
+          "id": "2QT9AzRyuIIFVhc4",
+          "name": "Telegram account 4"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "38ca182b-3c88-4bfa-bcfd-c77eeda85732",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2a0bef85d6f041b8f5466cc1ca987cae4dce401a6f8fac6801f05c20e0f837a7"
+  },
+  "id": "28asZIRzGhgDhmKn",
+  "tags": []
+}
